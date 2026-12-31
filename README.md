@@ -47,3 +47,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as [
 ## Never commit
 
 Real logs, captured files, server addresses, keys, `.env` or OpenTofu state. Tests use made-up events and addresses reserved for documentation.
+
+## License
+
+[MIT](LICENSE). Data and code from others keep their own licenses, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
