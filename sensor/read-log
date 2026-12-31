@@ -1,0 +1,61 @@
+#!/usr/bin/python3 -I
+"""The only command the collector's SSH key can run. It prints log lines, nothing else.
+
+Request: "<file id or new> <offset>". A file's id is a hash of its first line, so
+it survives log rotation and changes when the sensor is rebuilt.
+"""
+import glob
+import hashlib
+import json
+import os
+import re
+import sys
+
+LOG = os.environ.get("COWRIE_LOG", "/srv/cowrie/var/log/cowrie/cowrie.json")
+CHUNK = 8 * 1024 * 1024
+
+
+def file_id(path):
+    with open(path, "rb") as f:
+        first = f.readline(1 << 20)
+    return hashlib.sha256(first).hexdigest()[:32] if first.endswith(b"\n") else ""
+
+
+def main():
+    m = re.fullmatch(r"(new|[0-9a-f]{32}) ([0-9]{1,15})", os.environ.get("SSH_ORIGINAL_COMMAND", ""))
+    if not m:
+        sys.exit("bad request")
+    want, offset = m[1], int(m[2])
+
+    # Oldest first: cowrie.json.2026-12-30, ..., then the current cowrie.json.
+    paths = sorted(glob.glob(LOG + ".*")) + ([LOG] if os.path.exists(LOG) else [])
+    files = [(i, p) for p in paths if (i := file_id(p))]
+    ids = [i for i, _ in files]
+    pos = ids.index(want) if want in ids else 0
+    if want not in ids:
+        offset = 0
+
+    body, fid = b"", ""
+    while pos < len(files):
+        fid, path = files[pos]
+        with open(path, "rb") as f:
+            f.seek(offset)
+            body = f.read(CHUNK)
+        body = body[: body.rfind(b"\n") + 1]  # whole lines only
+        if body or pos + 1 == len(files):
+            break
+        pos, offset = pos + 1, 0  # finished with a rotated file
+
+    disk = os.statvfs(os.path.dirname(LOG))
+    with open("/proc/uptime") as f:
+        uptime = int(float(f.read().split()[0]))
+    header = {
+        "file_id": fid,
+        "next": offset + len(body),
+        "disk_used_pct": round(100 * (1 - disk.f_bavail / disk.f_blocks)),
+        "uptime_s": uptime,
+    }
+    sys.stdout.buffer.write(json.dumps(header).encode() + b"\n" + body)
+
+
+main()

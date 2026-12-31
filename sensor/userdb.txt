@@ -1,0 +1,8 @@
+# An example. Copy it to sensor/local/ and change which logins work.
+# username:x:password   * matches anything, ! refuses. The first match wins.
+# Common device logins get in, so there is something to watch. Others are refused.
+root:x:!root
+root:x:*
+admin:x:*
+ubuntu:x:*
+pi:x:*

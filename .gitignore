@@ -1,0 +1,26 @@
+.env
+/geo/
+sensor/local/
+secrets/
+*.pem
+*.key
+id_*
+known_hosts
+authorized_keys
+*.log
+*.pcap*
+*.sql.gz
+*.dump
+*.mmdb
+*.tfstate*
+*.tfvars
+.terraform/
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+# Captured data never belongs in this repository.
+cowrie.json*
+var/
+downloads/

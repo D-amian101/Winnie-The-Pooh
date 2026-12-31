@@ -1,0 +1,1 @@
+restrict,command="/usr/local/bin/read-log" ssh-ed25519 REPLACE_WITH_COLLECTOR_PUBLIC_KEY collector

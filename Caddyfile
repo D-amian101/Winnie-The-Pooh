@@ -1,0 +1,11 @@
+{
+	admin off
+}
+
+https://{$WIREGUARD_IP} {
+	tls internal
+	basic_auth {
+		{$DASHBOARD_USER} {$DASHBOARD_PASSWORD_HASH}
+	}
+	reverse_proxy api:8000
+}

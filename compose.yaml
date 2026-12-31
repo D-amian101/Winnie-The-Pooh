@@ -1,0 +1,84 @@
+# Runs on the private monitoring server, never on the sensor.
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+
+services:
+  db:
+    # postgres:18-alpine
+    image: postgres@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    networks: [data]
+    environment:
+      POSTGRES_DB: honeypot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      COLLECTOR_DB_PASSWORD: ${COLLECTOR_DB_PASSWORD:?}
+      DASHBOARD_DB_PASSWORD: ${DASHBOARD_DB_PASSWORD:?}
+    volumes:
+      - db:/var/lib/postgresql
+      - ./db/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+      - ./db/schema.sql:/schema.sql:ro
+      - ./db/roles.sql:/roles.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres -d honeypot -h 127.0.0.1"]
+      interval: 5s
+      retries: 20
+
+  collector:
+    <<: *hardening
+    build: collector
+    networks: [data, out]
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql://collector:${COLLECTOR_DB_PASSWORD:?}@db/honeypot
+      SENSOR_HOST: ${SENSOR_HOST:?}
+      SENSOR_PORT: ${SENSOR_PORT:-52022}
+      SENSOR_USER: logreader
+      SENSOR_KEY: /run/secrets/sensor_key
+      SENSOR_KNOWN_HOSTS: /run/secrets/sensor_known_hosts
+    # Filled by collector/update-geo.sh.
+    volumes: ["./geo:/geo:ro"]
+    # Both files must belong to user 10001 on this server, with mode 0400.
+    secrets: [sensor_key, sensor_known_hosts]
+
+  api:
+    <<: *hardening
+    build: dashboard
+    networks: [data, front]
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql://dashboard:${DASHBOARD_DB_PASSWORD:?}@db/honeypot
+
+  caddy:
+    <<: *hardening
+    # caddy:2-alpine
+    image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    cap_add: [NET_BIND_SERVICE]
+    networks: [front, vpn]
+    # The WireGuard address only. Never 0.0.0.0.
+    ports: ["${WIREGUARD_IP:?}:443:443"]
+    environment:
+      WIREGUARD_IP: ${WIREGUARD_IP:?}
+      DASHBOARD_USER: ${DASHBOARD_USER:?}
+      DASHBOARD_PASSWORD_HASH: ${DASHBOARD_PASSWORD_HASH:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    tmpfs: [/tmp, /config]
+
+networks:
+  data: { internal: true }
+  front: { internal: true }
+  out: {}
+  vpn: {}
+
+volumes:
+  db:
+  caddy:
+
+secrets:
+  sensor_key: { file: ./secrets/sensor_key }
+  sensor_known_hosts: { file: ./secrets/known_hosts }

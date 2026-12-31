@@ -1,0 +1,65 @@
+:root { color-scheme: dark; --panel: #191919; --line: #383838; --muted: #b4b4b4; --small: #a6a6a6; --ssh: #338ced; --telnet: #e76624; --link: #84b9f3 }
+* { box-sizing: border-box }
+body { margin: 0; background: #101010; color: #efefef; font: 15px/1.45 'IBM Plex Sans', system-ui, sans-serif }
+main { max-width: 1440px; margin: 0 auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px }
+h1 { margin: 0; font-size: 26px; font-weight: 600 }
+h2 { margin: 0; font-size: 18px; font-weight: 600 }
+p { margin: 12px 0 0 }
+button { font: inherit; color: inherit; cursor: pointer; min-height: 44px }
+button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px }
+.panel { background: var(--panel); border-radius: 8px; padding: 20px 24px; min-width: 0 }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px }
+.muted { color: var(--muted); font-size: 14px }
+.small { color: var(--small); font-size: 13px }
+.mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere }
+.hidden { position: absolute; clip-path: inset(50%) }
+.controls { display: flex; flex-wrap: wrap; gap: 12px }
+.choice { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 6px }
+.choice button { border: 0; background: none; padding: 0 16px; font-weight: 500; border-radius: 5px }
+.choice button[aria-pressed=true] { background: #3a3a3a }
+.containment { border: 1px solid #7a5a12; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center }
+.containment.contained { border-color: #2f5a37 }
+.containment.breach { border: 2px solid #dc3c3d }
+.status { display: flex; align-items: center; gap: 14px; flex: 1 1 300px }
+.status h2 { font-size: 20px }
+.badge { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 20px; background: #fbb315; color: #101010 }
+.contained .badge { background: #0aac23 }
+.breach .badge { background: #dc3c3d; color: #fff }
+.facts { flex: 3 1 640px; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px 20px }
+.fact { font-size: 20px; font-weight: 600 }
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px }
+.total { font-size: 32px; font-weight: 600; line-height: 1.25 }
+.columns { display: flex; flex-wrap: wrap; gap: 20px }
+.wide { flex: 999 1 640px }
+.side { flex: 1 1 360px; display: flex; flex-direction: column; gap: 14px }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 14px }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 8px }
+i.ssh { background: var(--ssh) } i.telnet { background: var(--telnet) }
+rect.ssh { fill: var(--ssh) } rect.telnet { fill: var(--telnet) }
+.outline { background: none; border: 1px solid #484848; border-radius: 6px; padding: 0 14px }
+.chart { display: block; width: 100%; margin-top: 16px }
+.chart text { fill: var(--small); font-size: 12px }
+.chart .grid { stroke: #2c2c2c }
+.alerts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px }
+.alerts li { display: flex; gap: 12px }
+.mark { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background: #fbb315; color: #101010 }
+.mark.critical { background: #dc3c3d; color: #fff }
+.scroll { overflow: auto; max-height: 420px; margin-top: 12px }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px }
+th { position: sticky; top: 0; background: var(--panel); text-align: left; font-weight: 500; font-size: 13px; color: var(--small); padding: 0 12px 10px 0; border-bottom: 1px solid var(--line) }
+td { padding: 0 12px 0 0; height: 45px; border-bottom: 1px solid #2a2a2a }
+.n { text-align: right; font-variant-numeric: tabular-nums }
+.clip { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+tr.current td { background: #262626 }
+.link { border: 0; background: none; color: var(--link); font-weight: 500; padding: 0 12px }
+.transcript { flex: 1; min-height: 190px; max-height: 340px; overflow: auto; background: #101010; border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px }
+.top { margin-top: 12px }
+.top .row { flex-wrap: nowrap; align-items: baseline }
+.top svg { display: block; width: 100%; height: 6px; margin-top: 5px }
+.map-row { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 12px 0; align-items: center }
+.map { flex: 3 1 560px; min-width: 0; width: 100% }
+.map .land { fill: #333; stroke: #191919; stroke-width: 0.6 }
+.map circle { fill: #e24d8b; fill-opacity: 0.55; stroke: #f5a3c3; stroke-width: 1 }
+.map circle.on { fill-opacity: 0.9; stroke: #fff }
+.map-list { flex: 1 1 300px; min-width: 0 }
