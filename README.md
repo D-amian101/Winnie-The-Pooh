@@ -31,13 +31,14 @@ A **honeypot** is a fake server left open on purpose. Real users have no reason 
 
 ## How it works
 
+<picture>
+<source media="(max-width: 600px)" srcset="docs/how-it-works-phone.svg">
 <img src="docs/how-it-works.svg" width="100%" alt="Attackers reach only the sensor, in its own AWS account. The collector, on a private server, copies logs from the sensor every minute. You open the dashboard over a WireGuard VPN. New outbound connections from the sensor must be blocked.">
+</picture>
 
-| Piece | What it does |
-| --- | --- |
-| **Sensor** | Runs [Cowrie](https://github.com/cowrie/cowrie), an open source honeypot, on a server you can throw away and rebuild. |
-| **Collector** | Connects to the sensor once a minute, copies new log lines and checks every field. |
-| **Dashboard** | Shows the results. It can only read, never change anything. |
+1. **Sensor:** runs [Cowrie](https://github.com/cowrie/cowrie), an open source honeypot, on a server you can throw away and rebuild.
+2. **Collector:** connects to the sensor once a minute, copies new log lines and checks every field.
+3. **Dashboard:** shows the results. It can only read, never change anything.
 
 ## Designed to be safe
 
