@@ -8,8 +8,9 @@ export DEBIAN_FRONTEND=noninteractive
 host=/opt/sensor/host
 
 apt-get update
-# Ubuntu's own updater and package store would only fill the logs with failed downloads.
-apt-get purge -y snapd unattended-upgrades
+# The updater and package store would only fill the logs with failed downloads.
+# ec2-instance-connect would let AWS users add their own SSH keys.
+apt-get purge -y snapd unattended-upgrades ec2-instance-connect
 apt-get dist-upgrade -y
 apt-get install -y docker.io docker-compose-v2 iputils-ping
 apt-get autoremove -y
@@ -27,7 +28,12 @@ install -D -m 644 /dev/stdin /etc/systemd/journald.conf.d/size.conf <<< $'[Journ
 chmod 755 $host/start $host/check-outbound
 
 systemctl daemon-reload
-systemctl mask apt-daily.timer apt-daily-upgrade.timer motd-news.timer fwupd-refresh.timer ssh.socket
+# Ubuntu starts SSH through ssh.socket. Disable it before masking it, or ssh.service can't start.
+systemctl disable ssh.socket
+# The rest would only try to go online.
+systemctl mask ssh.socket apt-daily.timer apt-daily-upgrade.timer motd-news.timer fwupd-refresh.timer \
+  update-notifier-download.timer pollinate.service ubuntu-advantage.service ua-reboot-cmds.service \
+  ModemManager.service apport.service lxd-installer.socket
 systemctl enable ssh.service docker.service sensor.service
 
 # The settings service needs AWS metadata, which the finished sensor doesn't have.

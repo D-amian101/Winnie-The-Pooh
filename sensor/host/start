@@ -24,6 +24,10 @@ fi
 mkdir -p "$var/log/cowrie" "$var/lib/cowrie/downloads" "$var/lib/cowrie/tty"
 chown -R 999:999 "$var"
 
+if ! systemctl is-active --quiet ssh.service || [ ! -s /etc/ssh/ssh_host_ed25519_key.pub ]; then
+  say "NOT STARTED, because the collector could not connect to read the logs"
+  exit 1
+fi
 say "HOST KEY $(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub)"
 if results=$(/opt/sensor/host/check-outbound); then ok=yes; else ok=no; fi
 while read -r line; do say "$line"; done <<< "$results"
