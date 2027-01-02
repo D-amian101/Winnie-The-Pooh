@@ -52,6 +52,7 @@ Y
 sed -i '\|/srv/cowrie/var:|d' sensor/compose.yaml
 docker run --rm -v "$E2E_DIR/var:/v" --entrypoint chown "$caddy" -R 999:999 /v
 sensor up -d
+# shellcheck disable=SC2016  # the inner bash fills in $x
 try 60 bash -c 'exec 3<>/dev/tcp/127.0.0.1/12222; read -t 3 -ru 3 x; [[ $x == SSH-* ]]' || fail "Cowrie did not start"
 "$PYTHON" "$root/tests/e2e/visitor.py" 127.0.0.1 12222
 

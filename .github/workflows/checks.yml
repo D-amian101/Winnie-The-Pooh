@@ -60,9 +60,7 @@ jobs:
           dir=. ; tofu fmt -check -recursive
           for dir in monitor image sensor; do
             echo "== $dir"
-            tofu init -backend=false -input=false
-            tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_amd64 -platform=darwin_arm64 -platform=windows_amd64
-            cat infra/$dir/.terraform.lock.hcl
+            tofu init -backend=false -input=false -lockfile=readonly
             tofu validate
             tofu test
           done
