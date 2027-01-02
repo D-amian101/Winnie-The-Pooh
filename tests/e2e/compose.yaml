@@ -1,8 +1,8 @@
 # Adds stand-ins for AWS and the phone service, so everything can run on one computer.
-# Used by run.sh together with the real compose.yaml.
+# Used by run.sh together with the real compose.yaml, so paths start at the top folder.
 services:
   sensor:
-    build: { context: ../.., dockerfile: tests/e2e/sensor.Dockerfile }
+    build: { context: ., dockerfile: tests/e2e/sensor.Dockerfile }
     networks: [out]
     volumes: ["${E2E_DIR:?}/var:/srv/cowrie/var:ro", "${E2E_DIR:?}/keys:/keys:ro"]
   s3:
