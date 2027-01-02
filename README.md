@@ -1,11 +1,49 @@
-# Honeypot
+<div align="center">
 
-A public SSH and Telnet honeypot that can't be used to attack anyone else, with a private dashboard to watch it.
+<h1><img src="docs/banner.svg" width="100%" alt="Winnie The Pooh: a trap for internet attackers, and a private dashboard to watch what they try"></h1>
 
-- **Sensor:** [Cowrie](https://github.com/cowrie/cowrie) on a disposable server in its own AWS account. The cloud firewall blocks every new outbound connection.
-- **Collector:** connects to the sensor once a minute, copies new log lines, and checks every field.
-- **Attack map:** countries are looked up in a file on your own server, so attacker addresses are never sent anywhere. Refresh it weekly with `collector/update-geo.sh`.
-- **Dashboard:** read-only, and reachable only over WireGuard.
+[![Checks](https://github.com/D-amian101/Winnie-The-Pooh/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/D-amian101/Winnie-The-Pooh/actions/workflows/checks.yml)
+
+[How it works](#how-it-works) · [Status](#status) · [Try it](#try-it-on-your-computer) · [Contribute](#contributing)
+
+<img src="docs/dashboard.png" width="850" alt="The dashboard: a containment status bar, totals, a chart of connections per hour and a world map of where they come from">
+
+<sub>The dashboard, filled with made-up events.</sub>
+
+<br>
+
+</div>
+
+A **honeypot** is a fake server left open on purpose. Real users have no reason to connect, so almost everything that does is a scanner or an attacker. This one pretends to offer SSH and Telnet, two common ways to log in to a server, and records the passwords and commands people try.
+
+> [!WARNING]
+> This project is still being built. Don't open the sensor to the internet until [every go-live check](runbooks/go-live.md) passes.
+
+## What you can see
+
+- **Who connects:** connections per hour, unique addresses and a world map by country.
+- **What they try:** the most used logins and commands, and a transcript of each session.
+- **Whether the trap is sealed:** a status bar that says "Contained" only when there is fresh proof.
+- **What needs a look:** warnings for late logs, a filling disk, new files or a spike in connections.
+
+## How it works
+
+<img src="docs/how-it-works.svg" width="100%" alt="Attackers reach only the sensor, in its own AWS account. The collector, on a private server, copies logs from the sensor every minute. You open the dashboard over a WireGuard VPN. New outbound connections from the sensor must be blocked.">
+
+| Piece | What it does |
+| --- | --- |
+| **Sensor** | Runs [Cowrie](https://github.com/cowrie/cowrie), an open source honeypot, on a server you can throw away and rebuild. |
+| **Collector** | Connects to the sensor once a minute, copies new log lines and checks every field. |
+| **Dashboard** | Shows the results. It can only read, never change anything. |
+
+## Designed to be safe
+
+- **The way out is blocked, so attackers can't use it to reach others.** The cloud firewall must block every new outbound connection from the sensor.
+- **The sensor can't reach your data.** The collector always connects to the sensor, never the other way around.
+- **The dashboard stays private.** It is reachable only over WireGuard, a VPN.
+- **Attacker addresses stay with you.** Countries are looked up in a file on your own server. Refresh it weekly with `collector/update-geo.sh`.
+
+The firewall and network rules are part of the AWS setup, which you have to do by hand for now. The [go-live checks](runbooks/go-live.md) test them.
 
 ## Status
 
@@ -18,35 +56,72 @@ A public SSH and Telnet honeypot that can't be used to attack anyone else, with 
 | Reading AWS flow logs | Only the counting rule is written |
 | Phone alerts | Not written |
 
-Until flow logs are connected, the dashboard says "Not confirmed" instead of "Contained". That is intended.
-
-**Don't open the sensor to the internet until [every go-live check](runbooks/go-live.md) passes.**
+Until flow logs (AWS's record of network traffic) are connected, the dashboard says "Not confirmed" instead of "Contained". That is intended.
 
 ## Try it on your computer
 
-You need Python 3.12 or later, Node 24 and PostgreSQL.
+You need Python 3.12 or later, Node 24 and PostgreSQL. This runs the dashboard only. It doesn't start a honeypot or open anything to the internet.
+
+Replace `PASSWORD` with your PostgreSQL password in each command.
+
+**1. Get the code and install what it needs**
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-TEST_DATABASE_URL=postgresql://postgres:PASSWORD@127.0.0.1/postgres .venv/bin/pytest -q
-cd dashboard/web && npm ci && npm run build
+git clone https://github.com/D-amian101/Winnie-The-Pooh.git
+cd Winnie-The-Pooh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
 ```
 
-To open the dashboard, load `db/schema.sql` and `db/roles.sql` into a database (`psql -v cpw=PASSWORD -v dpw=PASSWORD`), then run this from `dashboard/api`:
+**2. Run the tests**
 
 ```sh
+TEST_DATABASE_URL=postgresql://postgres:PASSWORD@127.0.0.1/postgres .venv/bin/pytest -q
+```
+
+> [!CAUTION]
+> The tests delete and recreate a database called `honeypot_test`, and the `collector` and `dashboard` database users. Never point them at a real honeypot database.
+
+**3. Build the dashboard page**
+
+```sh
+(cd dashboard/web && npm ci && npm run build)
+```
+
+<details>
+<summary><b>4. Open the dashboard</b> (it starts empty)</summary>
+
+<br>
+
+Create a database. The tests leave the two database users behind, so the first `psql` command removes them.
+
+```sh
+export DB=postgresql://postgres:PASSWORD@127.0.0.1
+psql $DB/postgres -c "DROP DATABASE IF EXISTS honeypot_test" -c "DROP ROLE IF EXISTS collector" -c "DROP ROLE IF EXISTS dashboard"
+psql $DB/postgres -c "CREATE DATABASE honeypot"
+psql $DB/honeypot -f db/schema.sql
+psql $DB/honeypot -v cpw=PASSWORD -v dpw=PASSWORD -f db/roles.sql
+```
+
+Start it:
+
+```sh
+cd dashboard/api
 DATABASE_URL=postgresql://dashboard:PASSWORD@127.0.0.1/honeypot WEB_DIR=../web/dist ../../.venv/bin/uvicorn main:app
 ```
 
-The tests create and drop a database called `honeypot_test`, and the `collector` and `dashboard` roles. Don't point them at a real one.
+Then open <http://127.0.0.1:8000>. Press `Ctrl+C` to stop it.
+
+To run the tests again later, first delete this database with `DROP DATABASE honeypot`.
+
+</details>
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as [SECURITY.md](SECURITY.md) explains. Data and code from others are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+Help is welcome, and the unfinished rows under [Status](#status) are a good place to start. [CONTRIBUTING.md](CONTRIBUTING.md) explains how.
 
-## Never commit
-
-Real logs, captured files, server addresses, keys, `.env` or OpenTofu state. Tests use made-up events and addresses reserved for documentation.
+- **Never commit** real logs, captured files, server addresses, keys, `.env` or OpenTofu state. Tests use made-up events and addresses reserved for documentation.
+- **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) explains.
 
 ## License
 

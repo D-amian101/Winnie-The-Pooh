@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 470" role="img" aria-label="Attackers reach only the sensor. The collector copies logs from it. You open the dashboard over a VPN.">
+<style>
+.flow{stroke-dasharray:5 11;animation:f 1.6s linear infinite}
+.pulse{animation:p 3.2s ease-in-out infinite}
+@keyframes f{to{stroke-dashoffset:-32}}
+@keyframes p{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
+</style>
+<rect x=".75" y=".75" width="1278.5" height="468.5" rx="17.5" fill="#090b10" stroke="#263040" stroke-width="1.5"/>
+<rect x="250" y="50" width="290" height="300" rx="16" fill="#ffb52e" fill-opacity=".05" stroke="#ffb52e" stroke-opacity=".5" stroke-dasharray="4 6"/>
+<rect x="690" y="50" width="560" height="300" rx="16" fill="#4cc9f0" fill-opacity=".05" stroke="#4cc9f0" stroke-opacity=".5" stroke-dasharray="4 6"/>
+<text x="395" y="88" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#ffb52e">Separate AWS account</text>
+<text x="970" y="88" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#4cc9f0">Private monitoring server</text>
+<rect x="275" y="140" width="240" height="150" rx="12" fill="#10151d" stroke="#ffb52e" stroke-width="2"/>
+<text x="395.0" y="192" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="28" font-weight="700" fill="#f5f7fa">Sensor</text>
+<text x="395.0" y="228" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="21" fill="#aab4c2">Cowrie, a fake</text>
+<text x="395.0" y="257" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="21" fill="#aab4c2">server</text>
+<rect x="715" y="140" width="240" height="150" rx="12" fill="#10151d" stroke="#4cc9f0" stroke-width="2"/>
+<text x="835.0" y="192" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="28" font-weight="700" fill="#f5f7fa">Collector</text>
+<text x="835.0" y="228" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="21" fill="#aab4c2">Checks and stores</text>
+<text x="835.0" y="257" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="21" fill="#aab4c2">every event</text>
+<rect x="985" y="140" width="240" height="150" rx="12" fill="#10151d" stroke="#4cc9f0" stroke-width="2"/>
+<text x="1105.0" y="192" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="28" font-weight="700" fill="#f5f7fa">Dashboard</text>
+<text x="1105.0" y="228" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="21" fill="#aab4c2">Read-only</text>
+<text x="1105.0" y="257" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="21" fill="#aab4c2"></text>
+<text x="118" y="200" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#f5f7fa">Attackers</text>
+<path class="flow" d="M40,225 H258" stroke="#ffb52e" stroke-width="3" fill="none"/><path d="M268,225 l-14,-8 v16z" fill="#ffb52e"/>
+<text x="130" y="258" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#aab4c2">SSH, Telnet</text>
+<path class="flow" d="M708,215 H532" stroke="#4cc9f0" stroke-width="3" fill="none"/><path d="M522,215 l14,-8 v16z" fill="#4cc9f0"/>
+<text x="615" y="180" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#aab4c2">Copies logs</text>
+<text x="615" y="258" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#aab4c2">every minute</text>
+<path class="flow" d="M955,215 H972" stroke="#4cc9f0" stroke-width="3" fill="none"/><path d="M982,215 l-14,-8 v16z" fill="#4cc9f0"/>
+<path class="flow" d="M1105,412 V306" stroke="#4cc9f0" stroke-width="3" fill="none"/><path d="M1105,293 l-8,14 h16z" fill="#4cc9f0"/>
+<text x="1105" y="440" text-anchor="middle" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#f5f7fa">You, over a WireGuard VPN</text>
+<path d="M395,290 V402" stroke="#ff5d73" stroke-width="3" stroke-dasharray="5 7"/><path d="M384,391 l22,22 m0,-22 l-22,22" stroke="#ff5d73" stroke-width="4"/>
+<text x="420" y="410" text-anchor="start" font-family="'Segoe UI',Inter,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" fill="#ff8fa0">New outbound connections must be blocked</text>
+</svg>
