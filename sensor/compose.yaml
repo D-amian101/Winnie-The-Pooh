@@ -1,9 +1,10 @@
-# Runs on the exposed server. Do not start it until runbooks/go-live.md is complete.
+# Runs on the exposed server, started by host/start.
 services:
   cowrie:
     # cowrie/cowrie:3.1.14
     image: cowrie/cowrie@sha256:0e3237cd74b5f838b0e5ca7fbd12eb9667592b50ae66317f55d3a18227baea9e
-    restart: unless-stopped
+    # sensor.service restarts it, after checking again that nothing can get out.
+    restart: "no"
     user: "999:999"
     read_only: true
     cap_drop: [ALL]

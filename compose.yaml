@@ -44,6 +44,32 @@ services:
     # Both files must belong to user 10001 on this server, with mode 0400.
     secrets: [sensor_key, sensor_known_hosts]
 
+  # Reads AWS's own record of what left the sensor.
+  flowlogs:
+    <<: *hardening
+    build: collector
+    command: [python, -m, honeypot_collector.flowlogs]
+    networks: [data, out]
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql://collector:${COLLECTOR_DB_PASSWORD:?}@db/honeypot
+      FLOW_LOGS: ${FLOW_LOGS:-}
+      AWS_DEFAULT_REGION: ${AWS_REGION:-us-east-1}
+      SENSOR_LISTENING_PORTS: 22,23,${SENSOR_PORT:-52022}
+
+  # Sends phone alerts. It has no database login and sees only what the page sees.
+  alerts:
+    <<: *hardening
+    build: collector
+    command: [python, -m, honeypot_collector.alerts]
+    networks: [front, out]
+    depends_on: [api]
+    environment:
+      NTFY_URL: ${NTFY_URL:-https://ntfy.sh}
+      NTFY_TOPIC: ${NTFY_TOPIC:-}
+      NTFY_TOKEN: ${NTFY_TOKEN:-}
+    volumes: ["alerts:/state"]
+
   api:
     <<: *hardening
     build: dashboard
@@ -78,6 +104,7 @@ networks:
 volumes:
   db:
   caddy:
+  alerts:
 
 secrets:
   sensor_key: { file: ./secrets/sensor_key }

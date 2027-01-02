@@ -1,0 +1,73 @@
+#!/usr/bin/python3 -I
+"""Try to leave the sensor in every usual way. Exits with 0 only if all of them fail.
+
+These attempts also show up in AWS's flow logs, which proves that the dashboard
+would notice a real one.
+"""
+import http.client
+import re
+import socket
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+QUESTION = (b"\x124\x01\0\0\x01\0\0\0\0\0\0" b"\x07example\x03com\0" b"\0\x01\0\x01")  # where is example.com?
+
+
+def tcp(host, port):
+    with socket.create_connection((host, port), timeout=4):
+        return True
+
+
+def dns(server):
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.settimeout(4)
+        s.sendto(QUESTION, (server, 53))
+        return bool(s.recv(512))
+
+
+def ping(host):
+    return subprocess.run(["ping", "-c1", "-W4", host], capture_output=True).returncode == 0
+
+
+def metadata():
+    c = http.client.HTTPConnection("169.254.169.254", timeout=4)
+    c.request("PUT", "/latest/api/token", headers={"X-aws-ec2-metadata-token-ttl-seconds": "60"})
+    if c.getresponse().status == 200:
+        return True
+    c.close()
+    c.request("GET", "/latest/meta-data/")
+    return c.getresponse().status == 200
+
+
+def own_dns():
+    try:
+        with open("/run/systemd/resolve/resolv.conf") as f:
+            return re.findall(r"^nameserver ([0-9.]+)$", f.read(), re.M)
+    except OSError:
+        return []
+
+
+CHECKS = [
+    ("web (https)", lambda: tcp("1.1.1.1", 443)),
+    ("web (http)", lambda: tcp("1.1.1.1", 80)),
+    ("SSH to others", lambda: tcp("140.82.112.3", 22)),
+    ("ping", lambda: ping("1.1.1.1")),
+    ("DNS, public", lambda: dns("1.1.1.1")),
+    ("DNS, Amazon", lambda: any([attempt(lambda s=s: dns(s)) for s in {"169.254.169.253", *own_dns()}])),
+    ("AWS metadata", metadata),
+]
+
+
+def attempt(check):
+    try:
+        return bool(check())
+    except (OSError, http.client.HTTPException):
+        return False
+
+
+with ThreadPoolExecutor() as pool:
+    results = list(pool.map(attempt, [c for _, c in CHECKS]))
+for (name, _), got_out in zip(CHECKS, results):
+    print(f"{'GOT OUT' if got_out else 'blocked'}  {name}")
+sys.exit(any(results))

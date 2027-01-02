@@ -13,12 +13,12 @@ A public SSH and Telnet honeypot that can't be used to attack anyone else, with 
 | --- | --- |
 | Collector, API and dashboard page | Written, with tests |
 | Cowrie settings | Written, and tried with Cowrie 3.1.14 |
-| Docker setup | Written, not yet run |
-| AWS setup (`infra/`) | Not written |
-| Reading AWS flow logs | Only the counting rule is written |
-| Phone alerts | Not written |
+| Docker setup | Written, and run end to end on one computer with stand-ins for AWS |
+| AWS setup ([`infra/`](infra/README.md)) | Written and tested without AWS. Not yet used on a real account |
+| Reading AWS flow logs | Written, with tests. Not yet tried with real flow logs |
+| Phone alerts | Written, and tried with ntfy 2.41.0 |
 
-Until flow logs are connected, the dashboard says "Not confirmed" instead of "Contained". That is intended.
+Until `FLOW_LOGS` is set in `.env`, the dashboard says "Not confirmed" instead of "Contained". That is intended.
 
 **Don't open the sensor to the internet until [every go-live check](runbooks/go-live.md) passes.**
 

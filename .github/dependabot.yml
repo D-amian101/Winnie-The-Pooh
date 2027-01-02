@@ -3,5 +3,6 @@ updates:
   - { package-ecosystem: github-actions, directory: /, schedule: { interval: weekly } }
   - { package-ecosystem: npm, directory: /dashboard/web, schedule: { interval: weekly } }
   - { package-ecosystem: pip, directories: [/, /collector, /dashboard/api], schedule: { interval: weekly } }
-  - { package-ecosystem: docker, directories: [/collector, /dashboard], schedule: { interval: weekly } }
-  - { package-ecosystem: docker-compose, directories: [/, /sensor], schedule: { interval: weekly } }
+  - { package-ecosystem: docker, directories: [/collector, /dashboard, /tests/e2e], schedule: { interval: weekly } }
+  - { package-ecosystem: docker-compose, directories: [/, /sensor, /tests/e2e], schedule: { interval: weekly } }
+  - { package-ecosystem: opentofu, directories: [/infra/monitor, /infra/image, /infra/sensor], schedule: { interval: weekly } }

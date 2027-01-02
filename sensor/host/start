@@ -1,0 +1,34 @@
+#!/bin/bash
+# Runs before Cowrie every time. If anything can get out, Cowrie does not start.
+# The report goes to the AWS console log, which infra/sensor-report.sh reads.
+set -euo pipefail
+var=/srv/cowrie/var
+say() { echo "SENSOR: $*" > /dev/console; }
+trap 'say "NOT STARTED, because a step failed on line $LINENO"' ERR
+
+# Captured data gets its own small disk, so it can't fill the system disk.
+if ! mountpoint -q "$var"; then
+  disk=$(blkid -L cowrie || true)
+  if [ -z "$disk" ]; then
+    for d in $(lsblk -dnpo NAME,TYPE | awk '$2 == "disk" { print $1 }'); do
+      # Only a disk with no partitions and nothing on it.
+      if [ "$(lsblk -nro NAME "$d" | wc -l)" = 1 ] && ! blkid -p "$d" > /dev/null; then disk=$d; fi
+    done
+    [ -n "$disk" ] || { say "NOT STARTED, because the data disk is missing"; exit 1; }
+    mkfs.ext4 -q -L cowrie "$disk"
+  fi
+  mkdir -p "$var"
+  mount -o noexec,nosuid,nodev "$disk" "$var"
+fi
+# Cowrie doesn't make these itself. Without log/cowrie it runs but records nothing.
+mkdir -p "$var/log/cowrie" "$var/lib/cowrie/downloads" "$var/lib/cowrie/tty"
+chown -R 999:999 "$var"
+
+say "HOST KEY $(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub)"
+if results=$(/opt/sensor/host/check-outbound); then ok=yes; else ok=no; fi
+while read -r line; do say "$line"; done <<< "$results"
+if [ $ok = no ]; then
+  say "NOT STARTED, because something can get out or the check broke"
+  exit 1
+fi
+say "READY, starting Cowrie"

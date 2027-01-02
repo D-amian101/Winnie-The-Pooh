@@ -1,19 +1,22 @@
 # Before opening the sensor to the internet
 
-Do these with only the admin port open, and only to the collector's address.
+Do these with `open_to_internet = false`, so only the collector can reach the sensor. OpenTofu sets most of this up. Check it anyway.
 
-- [ ] The AWS account holds nothing else, and has a billing alert.
-- [ ] `sensor/local/` has your own copies of `cowrie.cfg` and `userdb.txt`, with a new hostname and logins. The examples are public.
-- [ ] The security group has **no** outbound rules. New groups allow all outbound, so remove that rule.
-- [ ] DNS support is off for the VPC. Security groups can't block Amazon DNS.
-- [ ] The instance metadata service is off, and the server has no IAM role.
-- [ ] From the sensor, web, DNS and ping requests to the internet all fail.
-- [ ] The sensor can't reach the monitoring server.
-- [ ] `/srv/cowrie/var` is on its own small disk, owned by user 999.
-- [ ] `/usr/local/bin/read-log` is owned by root, and the collector's key can run nothing else.
-- [ ] The sensor's host key was copied into `secrets/known_hosts` by hand, not accepted on first use.
-- [ ] A blocked outbound attempt shows on the dashboard.
-- [ ] Stopping the collector shows "Log pull is late" within 5 minutes.
-- [ ] A login as `<b>test</b>` shows as plain text.
-- [ ] A port scan of the monitoring server finds no web page.
-- [ ] You have shut the sensor down and rebuilt it once, for practice.
+## In AWS and on your computer
+
+- [ ] The sensor's AWS account holds nothing else, and both accounts have a budget alert. Confirm that you can receive its mails.
+- [ ] `sensor/local/` has your own hostname and logins. The examples are public.
+- [ ] In the AWS console, the security group `honeypot-sensor` has **no** outbound rules.
+- [ ] `infra/report.sh sensor` says `blocked` for every test and ends with `READY`.
+- [ ] The host key in `secrets/known_hosts` came from that report, not from the first connection.
+
+## On the dashboard and your phone
+
+- [ ] The dashboard says "Contained", and the blocked attempts from the sensor's own test are counted. This can take 15 minutes.
+- [ ] Your phone got "Phone alerts are on".
+- [ ] `docker compose stop collector` shows "Log pull is late" within 5 minutes, and your phone hears about it a few minutes later. Start it again with `docker compose start collector`.
+- [ ] A port scan of the monitoring server from outside the VPN finds nothing: `nmap -Pn ADDRESS`.
+
+## Practice
+
+- [ ] You have followed [shutdown.md](shutdown.md) once, and replaced the sensor once.

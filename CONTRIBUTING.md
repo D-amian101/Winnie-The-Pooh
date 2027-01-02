@@ -3,7 +3,7 @@
 Thanks for helping. Open an issue before a large change, so nobody does the work twice.
 
 1. Fork the repository and make a branch.
-2. Add or update tests, then run `pytest -q` and `npm run build` (see the README).
+2. Add or update tests, then run `pytest -q` and `npm run build` (see the README). For Docker changes, run `tests/e2e/run.sh`. For `infra/`, run `tofu test` in each folder. Neither needs an AWS account.
 3. Open a pull request that says what changed and why.
 
 ## Rules that keep this safe

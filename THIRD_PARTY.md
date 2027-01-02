@@ -5,6 +5,7 @@
 | Country shapes, from Natural Earth through world-atlas | `dashboard/web/src/world.json` | Natural Earth data is public domain. The world-atlas notice is below. |
 | IP-to-country data, sapics/ip-location-db `server-country` | Not in this repository. `collector/update-geo.sh` downloads it. | PDDL 1.0 |
 | Cowrie | Not in this repository. Pulled as a container image. | BSD-3-Clause |
+| ntfy and Moto | Not in this repository. Pulled as container images for `tests/e2e`. | Apache-2.0 |
 
 Python and npm packages are listed in the requirements files and `package.json`, and keep their own licenses.
 
