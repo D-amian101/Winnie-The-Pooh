@@ -6,9 +6,12 @@
 
 [How it works](#how-it-works) · [Status](#status) · [Try it](#try-it-on-your-computer) · [Contribute](#contributing)
 
-<img src="docs/dashboard.png" width="850" alt="The dashboard: a containment status bar, a honeycomb world map with connections flying to the sensor, a list of countries and the totals">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="docs/dashboard.png">
+<img src="docs/demo.gif" width="850" alt="The dashboard in use: connections fly across a honeycomb world map to the sensor, then one session is opened to show the commands that were typed">
+</picture>
 
-<sub>The dashboard, filled with made-up events.</sub>
+<sub>The dashboard in action, filled with made-up attacks.</sub>
 
 <br>
 
