@@ -6,7 +6,7 @@
 
 [How it works](#how-it-works) · [Status](#status) · [Try it](#try-it-on-your-computer) · [Contribute](#contributing)
 
-<img src="docs/dashboard.png" width="850" alt="The dashboard: a containment status bar, totals, a chart of connections per hour and a world map of where they come from">
+<img src="docs/dashboard.png" width="850" alt="The dashboard: a containment status bar, a honeycomb world map with connections flying to the sensor, a list of countries and the totals">
 
 <sub>The dashboard, filled with made-up events.</sub>
 
