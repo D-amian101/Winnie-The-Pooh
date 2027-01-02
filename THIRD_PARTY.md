@@ -3,6 +3,7 @@
 | What | Where | License |
 | --- | --- | --- |
 | Country shapes, from Natural Earth through world-atlas | `dashboard/web/src/world.json` | Natural Earth data is public domain. The world-atlas notice is below. |
+| Oxanium, IBM Plex Sans and IBM Plex Mono fonts | Not in this repository. Installed from npm and included in the built dashboard. | OFL-1.1 |
 | IP-to-country data, sapics/ip-location-db `server-country` | Not in this repository. `collector/update-geo.sh` downloads it. | PDDL 1.0 |
 | Cowrie | Not in this repository. Pulled as a container image. | BSD-3-Clause |
 
