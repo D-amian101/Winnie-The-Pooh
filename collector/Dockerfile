@@ -4,6 +4,6 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY honeypot_collector honeypot_collector
-RUN useradd -u 10001 collector
+RUN useradd -u 10001 collector && install -d -o 10001 -g 10001 /state
 USER 10001
 CMD ["python", "-m", "honeypot_collector"]

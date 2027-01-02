@@ -1,5 +1,7 @@
 {
 	admin off
+	# Browsers don't name the site when you open it by address, so name it here.
+	default_sni {$WIREGUARD_IP}
 }
 
 https://{$WIREGUARD_IP} {

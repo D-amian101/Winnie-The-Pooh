@@ -1,0 +1,17 @@
+# Only for the collector. Visitors never reach this, because ports 22 and 23 go to Cowrie.
+Port 52022
+HostKey /etc/ssh/ssh_host_ed25519_key
+AllowUsers logreader
+AuthorizedKeysFile /etc/ssh/logreader_keys
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+UsePAM no
+DisableForwarding yes
+PermitTTY no
+PermitUserRC no
+ForceCommand /usr/local/bin/read-log
+MaxAuthTries 2
+MaxStartups 5:50:20
+LoginGraceTime 20

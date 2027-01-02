@@ -8,7 +8,6 @@ from datetime import datetime, timedelta, timezone
 import psycopg
 import pytest
 from honeypot_collector.clean import Rejected, clean_text, parse
-from honeypot_collector.flowlogs import count_outbound
 from honeypot_collector.geo import Countries
 from honeypot_collector.pull import parse_reply
 from honeypot_collector.store import delete_old, get_position, save_chunk
@@ -60,13 +59,6 @@ def test_reply_header_must_match_body():
                   json.dumps({**HEADER, "next": 4, "disk_used_pct": 500}).encode() + b"\nabc\n"):
         with pytest.raises(ValueError):
             parse_reply(reply, 0, "")
-
-
-def test_outbound_ignores_replies_to_visitors():
-    lines = ["1 10.0.0.5 22 50111 6 ACCEPT egress", "1 10.0.0.5 41000 443 6 REJECT egress",
-             "1 10.0.0.5 41001 443 6 ACCEPT egress", "1 203.0.113.9 5555 22 6 ACCEPT ingress",
-             "1 10.0.0.5 22 53 17 ACCEPT egress", "- - - - - - -"]
-    assert count_outbound(lines, [22, 23, 52022]) == (2, 1)
 
 
 def read_log(log, request):

@@ -47,3 +47,9 @@ CREATE TABLE egress (
   blocked integer NOT NULL,
   PRIMARY KEY (sensor, ts)
 );
+
+-- Flow log files already counted, so none is counted twice.
+CREATE TABLE flow_files (
+  key     text PRIMARY KEY,
+  written timestamptz NOT NULL
+);

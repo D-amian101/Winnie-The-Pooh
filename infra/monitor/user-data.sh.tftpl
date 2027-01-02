@@ -1,0 +1,44 @@
+#!/bin/bash
+# Runs once, when the monitoring server first starts.
+set -euo pipefail
+trap 'echo "MONITOR: FAILED on line $LINENO" > /dev/console' ERR
+export DEBIAN_FRONTEND=noninteractive
+
+apt-get update
+apt-get install -y docker.io docker-compose-v2 git wireguard-tools
+
+install -d -m 700 -o ubuntu -g ubuntu /home/ubuntu/.ssh
+install -m 600 -o ubuntu -g ubuntu /dev/stdin /home/ubuntu/.ssh/authorized_keys <<'KEY'
+${ssh_key}
+KEY
+
+umask 077
+[ -s /etc/wireguard/key ] || wg genkey > /etc/wireguard/key
+cat > /etc/wireguard/wg0.conf <<WG
+[Interface]
+Address = 10.99.0.1/24
+ListenPort = 51820
+PrivateKey = $(cat /etc/wireguard/key)
+%{ for i, d in devices ~}
+
+# ${d.name}
+[Peer]
+PublicKey = ${d.public_key}
+AllowedIPs = 10.99.0.${i + 2}/32
+%{ endfor ~}
+WG
+umask 022
+
+# The dashboard listens on the VPN address, so that must exist before Docker starts.
+install -D -m 644 /dev/stdin /etc/systemd/system/docker.service.d/vpn.conf <<'UNIT'
+[Unit]
+Wants=wg-quick@wg0.service
+After=wg-quick@wg0.service
+UNIT
+systemctl daemon-reload
+systemctl enable --now wg-quick@wg0
+systemctl restart docker
+usermod -aG docker ubuntu
+
+echo "MONITOR: VPN PUBLIC KEY $(wg pubkey < /etc/wireguard/key)" > /dev/console
+echo "MONITOR: READY" > /dev/console

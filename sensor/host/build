@@ -1,0 +1,51 @@
+#!/bin/bash
+# Turns a plain Ubuntu server into the sensor image. Runs once, on a temporary
+# server that can reach the internet. The finished sensor can't download anything.
+set -euo pipefail
+say() { echo "IMAGE: $*" > /dev/console; }
+trap 'say "FAILED on line $LINENO"' ERR
+export DEBIAN_FRONTEND=noninteractive
+host=/opt/sensor/host
+
+apt-get update
+# The updater and package store would only fill the logs with failed downloads.
+# ec2-instance-connect would let AWS users add their own SSH keys.
+apt-get purge -y snapd unattended-upgrades ec2-instance-connect
+apt-get dist-upgrade -y
+apt-get install -y docker.io docker-compose-v2 iputils-ping
+apt-get autoremove -y
+docker compose -f /opt/sensor/compose.yaml pull
+
+# "*" means that no password works. Without it the account is locked, and then keys fail too.
+useradd --system --shell /bin/sh --home-dir /nonexistent --password '*' logreader
+install -m 755 /opt/sensor/read-log /usr/local/bin/read-log
+install -m 644 $host/logreader_keys /etc/ssh/logreader_keys
+install -m 600 $host/sshd_config /etc/ssh/sshd_config
+rm -rf /etc/ssh/sshd_config.d /etc/ssh/ssh_host_*
+install -D -m 644 $host/ssh-key.conf /etc/systemd/system/ssh.service.d/key.conf
+install -m 644 $host/sensor.service /etc/systemd/system/sensor.service
+install -D -m 644 /dev/stdin /etc/systemd/journald.conf.d/size.conf <<< $'[Journal]\nSystemMaxUse=100M'
+chmod 755 $host/start $host/check-outbound
+
+systemctl daemon-reload
+# Ubuntu starts SSH through ssh.socket. Disable it before masking it, or ssh.service can't start.
+systemctl disable ssh.socket
+# The rest would only try to go online.
+systemctl mask ssh.socket apt-daily.timer apt-daily-upgrade.timer motd-news.timer fwupd-refresh.timer \
+  update-notifier-download.timer pollinate.service ubuntu-advantage.service ua-reboot-cmds.service \
+  ModemManager.service apport.service lxd-installer.socket
+systemctl enable ssh.service docker.service sensor.service
+
+# The settings service needs AWS metadata, which the finished sensor doesn't have.
+rm -f /etc/netplan/*
+install -m 600 $host/network.yaml /etc/netplan/sensor.yaml
+touch /etc/cloud/cloud-init.disabled
+
+# Nobody logs in to a finished sensor. It is replaced, never repaired.
+passwd -l root
+if id ubuntu; then userdel -rf ubuntu; fi
+rm -rf /etc/sudoers.d/90-cloud-init-users /root/.ssh /var/lib/cloud /var/log/cloud-init* /var/lib/apt/lists/*
+truncate -s 0 /etc/machine-id
+sync
+say READY
+systemctl poweroff --no-block

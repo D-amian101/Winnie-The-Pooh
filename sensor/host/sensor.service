@@ -1,0 +1,19 @@
+[Unit]
+Description=Check that nothing can get out, then run Cowrie
+Requires=docker.service
+After=docker.service network-online.target ssh.service
+Wants=network-online.target ssh.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStartPre=/opt/sensor/host/start
+ExecStart=/usr/bin/docker compose -f /opt/sensor/compose.yaml up --pull never --force-recreate
+ExecStop=/usr/bin/docker compose -f /opt/sensor/compose.yaml down
+TimeoutStartSec=180
+Restart=always
+RestartSec=30
+# Cowrie's text output is hostile and already saved as JSON, so drop it here.
+StandardOutput=null
+
+[Install]
+WantedBy=multi-user.target

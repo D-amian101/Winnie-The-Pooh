@@ -27,7 +27,7 @@ A **honeypot** is a fake server left open on purpose. Real users have no reason 
 - **Who connects:** connections per hour, unique addresses and a world map by country.
 - **What they try:** the most used logins and commands, and a transcript of each session.
 - **Whether the trap is sealed:** a status bar that says "Contained" only when there is fresh proof.
-- **What needs a look:** warnings for late logs, a filling disk, new files or a spike in connections.
+- **What needs a look:** warnings for late logs, a filling disk, new files or a spike in connections, also on your phone.
 
 ## How it works
 
@@ -46,7 +46,7 @@ A **honeypot** is a fake server left open on purpose. Real users have no reason 
 - **The dashboard stays private.** It is reachable only over WireGuard, a VPN.
 - **Attacker addresses stay with you.** Countries are looked up in a file on your own server. Refresh it weekly with `collector/update-geo.sh`.
 
-The firewall and network rules are part of the AWS setup, which you have to do by hand for now. The [go-live checks](runbooks/go-live.md) test them.
+The [AWS setup](infra/README.md) creates the firewall and network rules. The [go-live checks](runbooks/go-live.md) test them.
 
 ## Status
 
@@ -54,10 +54,10 @@ The firewall and network rules are part of the AWS setup, which you have to do b
 | --- | --- |
 | Collector, API and dashboard page | Written, with tests |
 | Cowrie settings | Written, and tried with Cowrie 3.1.14 |
-| Docker setup | Written, not yet run |
-| AWS setup (`infra/`) | Not written |
-| Reading AWS flow logs | Only the counting rule is written |
-| Phone alerts | Not written |
+| Docker setup | Written, and run end to end on one computer with stand-ins for AWS |
+| AWS setup ([`infra/`](infra/README.md)) | Written and tested without AWS. Not yet used on a real account |
+| Reading AWS flow logs | Written, with tests. Not yet tried with real flow logs |
+| Phone alerts | Written, and tried with ntfy 2.41.0 |
 
 Until flow logs (AWS's record of network traffic) are connected, the dashboard says "Not confirmed" instead of "Contained". That is intended.
 

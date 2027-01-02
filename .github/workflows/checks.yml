@@ -36,6 +36,36 @@ jobs:
       - run: npm run build
         working-directory: dashboard/web
 
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.14" }
+      - run: pip install paramiko==5.1.0
+      - run: tests/e2e/run.sh
+
+  infra:
+    runs-on: ubuntu-latest
+    env:
+      # ghcr.io/opentofu/opentofu:1.13.14
+      TOFU: ghcr.io/opentofu/opentofu@sha256:ed9dfb73fcce0b08e68c94c1584287b7b8a089c8a29be2d6330c4f6e2bee4ce8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Check the AWS setup without an AWS account
+        run: |
+          tofu() { docker run --rm -v "$PWD:/repo" -w "/repo/infra/$dir" "$TOFU" "$@"; }
+          dir=. ; tofu fmt -check -recursive
+          for dir in monitor image sensor; do
+            echo "== $dir"
+            tofu init -backend=false -input=false -lockfile=readonly
+            tofu validate
+            tofu test
+          done
+      - run: shellcheck setup.sh infra/*.sh sensor/host/start sensor/host/build collector/*.sh db/*.sh tests/e2e/run.sh
+
   secrets:
     runs-on: ubuntu-latest
     steps:
